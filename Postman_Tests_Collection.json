@@ -1,0 +1,343 @@
+{
+    "info": {
+        "_postman_id": "fx-data-warehouse-collection",
+        "name": "FX Data Warehouse API",
+        "description": "Collection for testing the FX Data Warehouse REST API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:8081",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Health Check",
+            "item": [
+                {
+                    "name": "Application Health",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/actuator/health",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "actuator",
+                                "health"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Application Info",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/actuator/info",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "actuator",
+                                "info"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "FX Deals",
+            "item": [
+                {
+                    "name": "Import Valid Deal (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR001\",\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"EUR\",\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"amount\": 150000.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Import Another Valid Deal (201)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR002\",\n  \"fromCurrency\": \"GBP\",\n  \"toCurrency\": \"JOD\",\n  \"timestamp\": \"2024-03-20T14:00:00Z\",\n  \"amount\": 75000.50\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Duplicate Deal (409 Conflict)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR001\",\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"EUR\",\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"amount\": 150000.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Invalid Currency Code (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR003\",\n  \"fromCurrency\": \"XYZ\",\n  \"toCurrency\": \"EUR\",\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"amount\": 50000.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Same Currency Pair (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR004\",\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"USD\",\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"amount\": 30000.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Negative Amount (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR005\",\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"EUR\",\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"amount\": -500.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Future Timestamp (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR006\",\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"EUR\",\n  \"timestamp\": \"2099-12-31T23:59:59Z\",\n  \"amount\": 10000.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Invalid Timestamp Format (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR007\",\n  \"fromCurrency\": \"USD\",\n  \"toCurrency\": \"EUR\",\n  \"timestamp\": \"not-a-valid-date\",\n  \"amount\": 10000.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Missing Required Fields (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"\",\n  \"fromCurrency\": \"\",\n  \"toCurrency\": \"\",\n  \"timestamp\": \"\",\n  \"amount\": null\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Wrong Currency Length (400)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"id\": \"DR008\",\n  \"fromCurrency\": \"US\",\n  \"toCurrency\": \"EUR\",\n  \"timestamp\": \"2024-01-15T10:30:00Z\",\n  \"amount\": 10000.00\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/v1/fx-deals",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "v1",
+                                "fx-deals"
+                            ]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ]
+}
