@@ -1,16 +1,22 @@
 package com.progressoft.clustereddatawarehouse.service.impl;
 
-import com.progressoft.clustereddatawarehouse.entity.FxDeal;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.progressoft.clustereddatawarehouse.dto.FxDealCreateRequestDTO;
 import com.progressoft.clustereddatawarehouse.dto.FxDealResponseDTO;
+import com.progressoft.clustereddatawarehouse.entity.FxDeal;
 import com.progressoft.clustereddatawarehouse.exception.BusinessViolationException;
 import com.progressoft.clustereddatawarehouse.mapper.FxDealMapper;
 import com.progressoft.clustereddatawarehouse.repository.FxDealRepository;
 import com.progressoft.clustereddatawarehouse.service.FxDealService;
 import com.progressoft.clustereddatawarehouse.service.FxDealValidationService;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
@@ -40,4 +46,25 @@ public class FxDealServiceImpl implements FxDealService {
 
         return fxDealMapper.toResponseDTO(savedDeal);
     }
+
+    @Override
+    public List<FxDealResponseDTO> importMultipleDeals(List<FxDealCreateRequestDTO> requests) {
+        log.info("Importing multiple FX deals, count: {}", requests == null ? 0 : requests.size());
+
+        if (requests == null || requests.isEmpty()) {
+            throw new IllegalArgumentException("The list of deals cannot be null or empty.");
+        }
+
+        return requests.stream()
+                .map(request -> {
+                    try {
+                        return importDeal(request);
+                    } catch (BusinessViolationException | IllegalArgumentException e) {
+                        log.error("Failed to import deal ID {}: {}", request.id(), e.getMessage());
+                        return new FxDealResponseDTO(request.id(), "", "", null, java.math.BigDecimal.valueOf(-1));
+                    }
+                })
+                .collect(Collectors.toList());
+    }
+
 }
